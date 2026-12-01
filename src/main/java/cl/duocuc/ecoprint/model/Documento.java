@@ -30,4 +30,5 @@ public class Documento extends OrdenImpresion {
         int tarifaPorPagina = (modalidad == Modalidad.COLOR) ? 150 : 50;
         return getCantidadCopias() * numeroPaginas * tarifaPorPagina;
     }
+    @Override public TipoOrden getTipo() { return TipoOrden.DOCUMENTO; }
 }

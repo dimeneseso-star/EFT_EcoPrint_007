@@ -25,4 +25,5 @@ public class Afiche extends OrdenImpresion {
         int recargo = (acabado == Acabado.BRILLANTE) ? 500 : 0;
         return getCantidadCopias() * (tarifaTamanio + recargo);
     }
+    @Override public TipoOrden getTipo() { return TipoOrden.AFICHE; }
 }

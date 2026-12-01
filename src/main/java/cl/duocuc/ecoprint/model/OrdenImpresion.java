@@ -1,6 +1,7 @@
 package cl.duocuc.ecoprint.model;
 
 public abstract class OrdenImpresion {
+    public enum TipoOrden { DOCUMENTO, AFICHE }
     private int id;
     private String codigo;
     private String descripcion;
@@ -32,4 +33,5 @@ public abstract class OrdenImpresion {
     public void setReferenciaCliente(String referenciaCliente) { this.referenciaCliente = referenciaCliente; }
 
     public abstract double calcularValor();
+    public abstract TipoOrden getTipo();
 }
