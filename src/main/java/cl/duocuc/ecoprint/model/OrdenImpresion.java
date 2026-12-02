@@ -9,7 +9,21 @@ import java.util.regex.Pattern;
 
 public abstract class OrdenImpresion implements Resumible {
 
-    public enum TipoOrden { DOCUMENTO, AFICHE }
+    public enum TipoOrden {
+        DOCUMENTO("Documento"),
+        AFICHE("Afiche");
+
+        private final String etiqueta;
+
+        TipoOrden(String etiqueta) {
+            this.etiqueta = etiqueta;
+        }
+
+        @Override
+        public String toString() {
+            return etiqueta;
+        }
+    }
 
     public static final int COPIAS_MIN = 1;
     public static final int COPIAS_MAX = 100;
@@ -110,7 +124,7 @@ public abstract class OrdenImpresion implements Resumible {
     /** Discriminador para persistir y reconstruir el subtipo correcto. */
     public abstract TipoOrden getTipo();
 
-    protected static String formatearPesos(int monto) {
+    public static String formatearPesos(int monto) {
         return "$" + NumberFormat.getIntegerInstance(Locale.of("es", "CL")).format(monto);
     }
 

@@ -1,0 +1,30 @@
+erDiagram
+    CLIENTE ||--o{ ORDEN_IMPRESION : "realiza"
+    ORDEN_IMPRESION ||--o| DOCUMENTO : "es un"
+    ORDEN_IMPRESION ||--o| AFICHE : "es un"
+
+    CLIENTE {
+        int id PK
+        varchar codigo UK "CLI-0001"
+        varchar nombre
+        varchar correo
+    }
+    ORDEN_IMPRESION {
+        int id PK
+        varchar codigo UK "IMP-0001"
+        varchar descripcion
+        int cantidad_copias "1 a 100"
+        varchar estado "PENDIENTE, EN_PROCESO, FINALIZADA"
+        varchar tipo "DOCUMENTO, AFICHE"
+        int cliente_id FK
+    }
+    DOCUMENTO {
+        int orden_id PK, FK
+        int numero_paginas "1 a 500"
+        varchar modalidad "BLANCO_Y_NEGRO, COLOR"
+    }
+    AFICHE {
+        int orden_id PK, FK
+        varchar tamanio "A3, A2"
+        varchar acabado "MATE, BRILLANTE"
+    }

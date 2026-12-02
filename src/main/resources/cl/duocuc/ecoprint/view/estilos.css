@@ -1,0 +1,68 @@
+/* EcoPrint: hoja de estilos única para todas las vistas (RF7). */
+.root {
+    -verde: #2e7d32;
+    -verde-oscuro: #1b5e20;
+    -verde-claro: #e8f5e9;
+    -gris-texto: #37474f;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -gris-texto;
+}
+
+.raiz { -fx-background-color: #f4f7f4; }
+
+.encabezado { -fx-background-color: -verde-oscuro; }
+.titulo { -fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold; }
+.subtitulo { -fx-text-fill: #c8e6c9; -fx-font-size: 13px; }
+
+.formulario { -fx-background-color: white; }
+.titulo-form { -fx-text-fill: -verde-oscuro; -fx-font-size: 18px; -fx-font-weight: bold; }
+.titulo-grupo { -fx-text-fill: -verde; -fx-font-weight: bold; }
+.grupo-tipo {
+    -fx-background-color: -verde-claro;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+.grupo-tipo:disabled { -fx-opacity: 0.45; }
+
+.text-field, .combo-box {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #b0bec5;
+    -fx-background-color: white;
+}
+.text-field:focused, .combo-box:focused { -fx-border-color: -verde; }
+.text-field:disabled, .combo-box:disabled { -fx-background-color: #eceff1; }
+
+.button {
+    -fx-background-color: #cfd8dc;
+    -fx-background-radius: 6;
+    -fx-text-fill: -gris-texto;
+    -fx-cursor: hand;
+    -fx-padding: 7 16 7 16;
+}
+.button:hover { -fx-background-color: #b0bec5; }
+.boton-primario { -fx-background-color: -verde; -fx-text-fill: white; -fx-font-weight: bold; }
+.boton-primario:hover { -fx-background-color: -verde-oscuro; }
+.boton-peligro { -fx-background-color: #c62828; -fx-text-fill: white; }
+.boton-peligro:hover { -fx-background-color: #8e0000; }
+
+.error { -fx-text-fill: #c62828; -fx-font-weight: bold; }
+
+.barra-estado { -fx-background-color: white; -fx-border-color: #cfd8dc transparent transparent transparent; }
+.total { -fx-font-weight: bold; -fx-text-fill: -verde-oscuro; }
+
+/* Tabla */
+.table-view .column-header-background { -fx-background-color: -verde-oscuro; }
+.table-view .column-header, .table-view .filler { -fx-background-color: -verde-oscuro; }
+.table-view .column-header .label { -fx-text-fill: white; -fx-font-weight: bold; }
+.table-cell { -fx-padding: 6 8 6 8; }
+.celda-numerica { -fx-alignment: CENTER-RIGHT; }
+
+/* I2: un estilo por estado */
+.table-row-cell.fila-pendiente { -fx-background-color: #fff8e1; -fx-border-color: transparent transparent #ffe082 transparent; }
+.table-row-cell.fila-proceso { -fx-background-color: #e3f2fd; -fx-border-color: transparent transparent #90caf9 transparent; }
+.table-row-cell.fila-finalizada { -fx-background-color: #e8f5e9; -fx-border-color: transparent transparent #a5d6a7 transparent; }
+.table-row-cell.fila-finalizada .table-cell { -fx-text-fill: #558b2f; }
+.table-row-cell:filled:selected { -fx-background-color: -verde; }
+.table-row-cell:filled:selected .table-cell { -fx-text-fill: white; }

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane styleClass="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duocuc.ecoprint.controller.MainController">
+    <top>
+        <VBox styleClass="encabezado" spacing="2">
+            <padding>
+                <Insets top="16" right="24" bottom="14" left="24"/>
+            </padding>
+            <Label styleClass="titulo" text="EcoPrint"/>
+            <Label styleClass="subtitulo" text="Gestión de órdenes de impresión"/>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="16" right="24" bottom="8" left="24"/>
+            </padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar" HBox.hgrow="ALWAYS"
+                           promptText="Buscar por código de orden o nombre del cliente"/>
+                <Button text="Nueva orden" styleClass="boton-primario" onAction="#onNueva"/>
+                <Button text="Editar" onAction="#onEditar"/>
+                <Button text="Eliminar" styleClass="boton-peligro" onAction="#onEliminar"/>
+            </HBox>
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="110"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="110"/>
+                    <TableColumn fx:id="colCliente" text="Cliente" prefWidth="260"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
+                    <TableColumn fx:id="colValor" text="Valor" prefWidth="130"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+    <bottom>
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="barra-estado">
+            <padding>
+                <Insets top="10" right="24" bottom="10" left="24"/>
+            </padding>
+            <Label fx:id="lblMensaje" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Label fx:id="lblTotal" styleClass="total"/>
+        </HBox>
+    </bottom>
+</BorderPane>
