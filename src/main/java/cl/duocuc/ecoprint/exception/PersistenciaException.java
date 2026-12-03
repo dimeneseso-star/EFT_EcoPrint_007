@@ -1,8 +1,9 @@
 package cl.duocuc.ecoprint.exception;
 
 /**
- * Se lanza cuando falla el acceso a la base de datos (conexión, SQL,
- * fila no encontrada). El mensaje se puede mostrar al usuario.
+ * Se lanza cuando falla el acceso a la base de datos (conexión caída,
+ * consulta rechazada, fila no afectada, etc.). Se distingue de
+ * ValidacionException, que representa un dato de negocio inválido.
  */
 public class PersistenciaException extends RuntimeException {
 

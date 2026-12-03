@@ -2,20 +2,24 @@ package cl.duocuc.ecoprint.repository;
 
 import cl.duocuc.ecoprint.dao.ClienteDAO;
 import cl.duocuc.ecoprint.dao.OrdenDAO;
-import cl.duocuc.ecoprint.exception.PersistenciaException;
 import cl.duocuc.ecoprint.exception.ValidacionException;
 import cl.duocuc.ecoprint.model.Cliente;
 import cl.duocuc.ecoprint.model.OrdenImpresion;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
+import java.util.Objects;
 
 /**
- * Punto único de acceso a los datos para los controladores. Depende solo de las
- * interfaces DAO (se inyectan en el constructor) y aplica las reglas de negocio
- * que requieren consultar la base: códigos únicos, cliente guardado y límite R2.
+ * Repository: centraliza las operaciones sobre clientes y órdenes.
+ *
+ * Es la única clase con la que conversan los controladores. Recibe los DAO
+ * por su interfaz (inyección por constructor), así que no conoce la
+ * implementación concreta (MySQL) ni escribe SQL.
+ *
+ * Aquí viven las reglas que dependen de lo que ya está guardado:
+ * códigos duplicados, cliente existente o nuevo y el límite R2
+ * (máximo 5 solicitudes por cliente, contando todos los estados).
  */
 public class EcoPrintRepository {
 
@@ -25,50 +29,62 @@ public class EcoPrintRepository {
     private final OrdenDAO ordenDAO;
 
     public EcoPrintRepository(ClienteDAO clienteDAO, OrdenDAO ordenDAO) {
-        this.clienteDAO = clienteDAO;
-        this.ordenDAO = ordenDAO;
+        this.clienteDAO = Objects.requireNonNull(clienteDAO, "clienteDAO");
+        this.ordenDAO = Objects.requireNonNull(ordenDAO, "ordenDAO");
     }
 
-    // ---------------------------------------------------------------- clientes
+    // ------------------------------------------------------------------
+    // Clientes
+    // ------------------------------------------------------------------
 
     public List<Cliente> listarClientes() {
         return clienteDAO.obtenerTodos();
     }
 
-    /** Guarda un cliente nuevo (queda con su id asignado). */
-    public Cliente registrarCliente(Cliente cliente) {
-        if (clienteDAO.obtenerPorCodigo(cliente.getCodigo()) != null) {
-            throw new ValidacionException("Ya existe un cliente con el código " + cliente.getCodigo() + ".");
+    /** Devuelve el cliente con ese código, o null si no existe. */
+    public Cliente buscarCliente(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return null;
         }
-        clienteDAO.insertar(cliente);
-        return cliente;
+        return clienteDAO.obtenerPorCodigo(codigo.trim());
     }
 
-    // ----------------------------------------------------------------- órdenes
+    /** Registra un cliente nuevo. Rechaza códigos ya existentes. */
+    public void registrarCliente(Cliente cliente) {
+        if (cliente == null) {
+            throw new ValidacionException("Debe indicar los datos del cliente.");
+        }
+        if (clienteDAO.obtenerPorCodigo(cliente.getCodigo()) != null) {
+            throw new ValidacionException(
+                    "Ya existe un cliente con el código " + cliente.getCodigo() + ".");
+        }
+        clienteDAO.insertar(cliente);
+
+        // El DAO no devuelve el id generado: se lee para que el objeto quede
+        // identificado como un cliente ya registrado.
+        Cliente guardado = clienteDAO.obtenerPorCodigo(cliente.getCodigo());
+        if (guardado != null) {
+            cliente.setId(guardado.getId());
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Consultas de órdenes
+    // ------------------------------------------------------------------
 
     public List<OrdenImpresion> listarOrdenes() {
         return ordenDAO.obtenerTodos();
     }
 
-    /** Búsqueda por texto: coincide con el código de la orden o con el nombre del cliente. */
-    public List<OrdenImpresion> buscar(String texto) {
-        List<OrdenImpresion> todas = ordenDAO.obtenerTodos();
-        if (texto == null || texto.isBlank()) {
-            return todas;
+    /** Búsqueda por código de orden. Devuelve null si no existe. */
+    public OrdenImpresion buscar(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return null;
         }
-        String criterio = texto.trim().toLowerCase(Locale.ROOT);
-        List<OrdenImpresion> resultado = new ArrayList<>();
-        for (OrdenImpresion orden : todas) {
-            boolean porCodigo = orden.getCodigo().toLowerCase(Locale.ROOT).contains(criterio);
-            boolean porCliente = orden.getCliente().getNombre().toLowerCase(Locale.ROOT).contains(criterio);
-            if (porCodigo || porCliente) {
-                resultado.add(orden);
-            }
-        }
-        return resultado;
+        return ordenDAO.obtenerPorCodigo(codigo.trim());
     }
 
-    /** Sobrecarga: todas las órdenes de un cliente. */
+    /** Sobrecarga: búsqueda de todas las órdenes de un cliente. */
     public List<OrdenImpresion> buscar(Cliente cliente) {
         List<OrdenImpresion> resultado = new ArrayList<>();
         for (OrdenImpresion orden : ordenDAO.obtenerTodos()) {
@@ -79,47 +95,115 @@ public class EcoPrintRepository {
         return resultado;
     }
 
+    /** Cantidad de solicitudes del cliente, en cualquier estado. */
+    public int contarOrdenes(Cliente cliente) {
+        return contarOrdenes(cliente, null);
+    }
+
+    /**
+     * Sobrecarga: igual que la anterior, pero sin contar la orden indicada.
+     * Se usa al editar, para no contar dos veces la solicitud que se modifica.
+     */
+    public int contarOrdenes(Cliente cliente, String codigoOrdenExcluida) {
+        int cantidad = 0;
+        for (OrdenImpresion orden : ordenDAO.obtenerTodos()) {
+            boolean esDelCliente = orden.getCliente().equals(cliente);
+            boolean esLaExcluida = orden.getCodigo().equals(codigoOrdenExcluida);
+            if (esDelCliente && !esLaExcluida) {
+                cantidad++;
+            }
+        }
+        return cantidad;
+    }
+
+    /** Suma polimórfica: cada orden calcula su valor según su subtipo. */
+    public int calcularValorTotal(Cliente cliente) {
+        int total = 0;
+        for (OrdenImpresion orden : buscar(cliente)) {
+            total += orden.calcularValor();
+        }
+        return total;
+    }
+
+    // ------------------------------------------------------------------
+    // Escritura de órdenes
+    // ------------------------------------------------------------------
+
+    /**
+     * Registra una orden nueva. El cliente puede ser uno existente (id mayor
+     * que 0) o uno nuevo (id 0), que se registra en este mismo paso.
+     */
     public void registrarOrden(OrdenImpresion orden) {
-        if (orden.getCliente().getId() <= 0) {
-            throw new ValidacionException(
-                    "Seleccione un cliente existente o regístrelo antes de guardar la orden.");
+        if (orden == null) {
+            throw new ValidacionException("Debe indicar la orden a registrar.");
         }
         if (ordenDAO.obtenerPorCodigo(orden.getCodigo()) != null) {
-            throw new ValidacionException("Ya existe una orden con el código " + orden.getCodigo() + ".");
+            throw new ValidacionException(
+                    "Ya existe una orden con el código " + orden.getCodigo() + ".");
         }
-        validarLimite(orden.getCliente(), 0);
+        prepararCliente(orden.getCliente(), orden.getCodigo());
         ordenDAO.insertar(orden);
     }
 
+    /**
+     * Actualiza una orden existente. El código no se modifica. Si cambia el
+     * cliente, se valida el límite R2 sin contar la propia orden.
+     */
     public void actualizarOrden(OrdenImpresion orden) {
-        OrdenImpresion original = ordenDAO.obtenerPorCodigo(orden.getCodigo());
-        if (original == null) {
-            throw new PersistenciaException("La orden " + orden.getCodigo() + " ya no existe en la base de datos.");
+        if (orden == null) {
+            throw new ValidacionException("Debe indicar la orden a actualizar.");
         }
-        // R2: solo se revisa el límite si cambió el cliente, sin contar la orden editada.
-        if (original.getCliente().getId() != orden.getCliente().getId()) {
-            validarLimite(orden.getCliente(), orden.getId());
+        OrdenImpresion actual = ordenDAO.obtenerPorCodigo(orden.getCodigo());
+        if (actual == null) {
+            throw new ValidacionException(
+                    "La orden " + orden.getCodigo() + " no existe, no se puede actualizar.");
+        }
+        orden.setId(actual.getId());
+
+        if (!actual.getCliente().equals(orden.getCliente())) {
+            prepararCliente(orden.getCliente(), orden.getCodigo());
         }
         ordenDAO.actualizar(orden);
     }
 
-    public void eliminarOrden(int id) {
-        ordenDAO.eliminar(id);
+    public void eliminarOrden(OrdenImpresion orden) {
+        if (orden == null) {
+            throw new ValidacionException("Debe seleccionar una orden para eliminar.");
+        }
+        OrdenImpresion actual = ordenDAO.obtenerPorCodigo(orden.getCodigo());
+        if (actual == null) {
+            throw new ValidacionException(
+                    "La orden " + orden.getCodigo() + " no existe, no se puede eliminar.");
+        }
+        ordenDAO.eliminar(actual.getId());
     }
 
-    private void validarLimite(Cliente cliente, int excluirOrdenId) {
-        if (ordenDAO.contarPorCliente(cliente.getId(), excluirOrdenId) >= MAX_ORDENES_POR_CLIENTE) {
-            throw new ValidacionException("El cliente " + cliente.getNombre()
-                    + " ya tiene el máximo de " + MAX_ORDENES_POR_CLIENTE + " órdenes registradas.");
+    // ------------------------------------------------------------------
+    // Reglas internas
+    // ------------------------------------------------------------------
+
+    /**
+     * Deja al cliente listo para recibir una orden: si es nuevo lo registra
+     * y si ya existe valida que tenga cupo (R2).
+     */
+    private void prepararCliente(Cliente cliente, String codigoOrdenExcluida) {
+        if (cliente.getId() == 0) {
+            registrarCliente(cliente);   // cliente nuevo: sin órdenes, no aplica R2
+            return;
         }
+        if (clienteDAO.obtenerPorCodigo(cliente.getCodigo()) == null) {
+            throw new ValidacionException(
+                    "El cliente " + cliente.getCodigo() + " no está registrado.");
+        }
+        validarLimite(cliente, codigoOrdenExcluida);
     }
 
-    /** Suma polimórfica: cada orden calcula su valor según su tipo. */
-    public static int calcularTotal(Collection<? extends OrdenImpresion> ordenes) {
-        int total = 0;
-        for (OrdenImpresion orden : ordenes) {
-            total += orden.calcularValor();
+    private void validarLimite(Cliente cliente, String codigoOrdenExcluida) {
+        int cantidad = contarOrdenes(cliente, codigoOrdenExcluida);
+        if (cantidad >= MAX_ORDENES_POR_CLIENTE) {
+            throw new ValidacionException(String.format(
+                    "El cliente %s ya tiene %d solicitudes; el máximo permitido es %d.",
+                    cliente, cantidad, MAX_ORDENES_POR_CLIENTE));
         }
-        return total;
     }
 }
