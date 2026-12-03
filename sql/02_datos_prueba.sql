@@ -24,3 +24,23 @@ INSERT INTO afiche (orden_id, tamanio, acabado) VALUES
 (2, 'A2', 'BRILLANTE'),
 (4, 'A3', 'MATE'),
 (6, 'A3', 'BRILLANTE');
+
+-- Cliente con 5 órdenes (para probar el rechazo de la sexta, R2)
+INSERT INTO cliente (id, codigo, nombre, correo) VALUES
+(5, 'CLI-0005', 'Daniela Pino', 'daniela.pino@ejemplo.cl');
+
+INSERT INTO orden_impresion (id, codigo, descripcion, cantidad_copias, estado, tipo, cliente_id) VALUES
+(7,  'IMP-0007', 'Guía de laboratorio',      8, 'PENDIENTE',  'DOCUMENTO', 5),
+(8,  'IMP-0008', 'Afiche campaña reciclaje', 10, 'EN_PROCESO', 'AFICHE',    5),
+(9,  'IMP-0009', 'Manual de usuario',        1, 'FINALIZADA', 'DOCUMENTO', 5),
+(10, 'IMP-0010', 'Afiche taller de verano',  4, 'PENDIENTE',  'AFICHE',    5),
+(11, 'IMP-0011', 'Apuntes de física',        3, 'EN_PROCESO', 'DOCUMENTO', 5);
+
+INSERT INTO documento (orden_id, numero_paginas, modalidad) VALUES
+(7, 30, 'BLANCO_Y_NEGRO'),
+(9, 45, 'COLOR'),
+(11, 60, 'BLANCO_Y_NEGRO');
+
+INSERT INTO afiche (orden_id, tamanio, acabado) VALUES
+(8, 'A3', 'MATE'),
+(10, 'A2', 'BRILLANTE');
