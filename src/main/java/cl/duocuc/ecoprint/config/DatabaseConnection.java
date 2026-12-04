@@ -1,5 +1,7 @@
 package cl.duocuc.ecoprint.config;
 
+import cl.duocuc.ecoprint.exception.PersistenciaException;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -18,8 +20,13 @@ public final class DatabaseConnection {
     private DatabaseConnection() {
     }
 
-    public static Connection abrirConexion() throws SQLException {
-        return DriverManager.getConnection(URL, USUARIO, CLAVE);
+    public static Connection abrirConexion() {
+        try {
+            return DriverManager.getConnection(URL, USUARIO, CLAVE);
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "No se pudo conectar con la base de datos. Verifique que MySQL esté iniciado.", e);
+        }
     }
 
     public static void cerrar(AutoCloseable recurso) {
@@ -29,6 +36,7 @@ public final class DatabaseConnection {
         try {
             recurso.close();
         } catch (Exception e) {
+            // El recurso ya estaba cerrado o la conexión se perdió: no hay nada más que hacer.
         }
     }
 }
