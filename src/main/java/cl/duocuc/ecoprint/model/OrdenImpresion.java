@@ -25,6 +25,7 @@ public abstract class OrdenImpresion implements Resumible {
         }
     }
 
+    public static final int DESCRIPCION_MAX = 255;
     public static final int COPIAS_MIN = 1;
     public static final int COPIAS_MAX = 100;
     private static final Pattern FORMATO_CODIGO = Pattern.compile("IMP-\\d{4}");
@@ -92,6 +93,10 @@ public abstract class OrdenImpresion implements Resumible {
     public final void setDescripcion(String descripcion) {
         if (descripcion == null || descripcion.isBlank()) {
             throw new ValidacionException("La descripción de la orden es obligatoria.");
+        }
+        if (descripcion.trim().length() > DESCRIPCION_MAX) {
+            throw new ValidacionException(
+                    "La descripción no puede superar los " + DESCRIPCION_MAX + " caracteres.");
         }
         this.descripcion = descripcion.trim();
     }
