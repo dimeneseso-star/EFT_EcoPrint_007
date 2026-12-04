@@ -6,6 +6,8 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class Cliente {
+    public static final int NOMBRE_MAX = 100;
+    public static final int CORREO_MAX = 100;
 
     private static final Pattern FORMATO_CODIGO = Pattern.compile("CLI-\\d{4}");
     private static final Pattern FORMATO_CORREO =
@@ -61,6 +63,10 @@ public class Cliente {
         if (nombre == null || nombre.isBlank()) {
             throw new ValidacionException("El nombre del cliente es obligatorio.");
         }
+        if (nombre.trim().length() > NOMBRE_MAX) {
+            throw new ValidacionException(
+                    "El nombre del cliente no puede superar los " + NOMBRE_MAX + " caracteres.");
+        }
         this.nombre = nombre.trim();
     }
 
@@ -71,6 +77,10 @@ public class Cliente {
         if (!FORMATO_CORREO.matcher(correo.trim()).matches()) {
             throw new ValidacionException(
                     "El correo del cliente no tiene un formato válido (ejemplo: nombre@dominio.cl).");
+        }
+        if (correo.trim().length() > CORREO_MAX) {
+            throw new ValidacionException(
+                    "El correo del cliente no puede superar los " + CORREO_MAX + " caracteres.");
         }
         this.correo = correo.trim();
     }

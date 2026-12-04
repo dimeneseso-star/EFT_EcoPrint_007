@@ -73,6 +73,8 @@ public class MainController {
             }
         });
         tabla.setItems(datos);
+        tabla.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) ->
+                lblMensaje.setText(actual == null ? "" : actual.obtenerResumen()));
         tabla.setPlaceholder(new Label("No hay órdenes para mostrar."));
         tabla.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {
