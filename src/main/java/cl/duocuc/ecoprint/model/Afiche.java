@@ -51,7 +51,6 @@ public class Afiche extends OrdenImpresion {
     private Tamanio tamanio;
     private Acabado acabado;
 
-    /** Reconstruye un afiche existente (desde la BD). */
     public Afiche(int id, String codigo, String descripcion, int cantidadCopias, Estado estado,
                   Cliente cliente, Tamanio tamanio, Acabado acabado) {
         super(id, codigo, descripcion, cantidadCopias, estado, cliente);
@@ -59,7 +58,6 @@ public class Afiche extends OrdenImpresion {
         setAcabado(acabado);
     }
 
-    /** Afiche nuevo: queda en estado Pendiente. */
     public Afiche(String codigo, String descripcion, int cantidadCopias, Cliente cliente,
                   Tamanio tamanio, Acabado acabado) {
         super(codigo, descripcion, cantidadCopias, cliente);

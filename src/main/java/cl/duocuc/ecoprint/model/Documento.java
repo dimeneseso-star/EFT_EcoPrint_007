@@ -32,7 +32,6 @@ public class Documento extends OrdenImpresion {
     private int numeroPaginas;
     private Modalidad modalidad;
 
-    /** Reconstruye un documento existente (desde la BD). */
     public Documento(int id, String codigo, String descripcion, int cantidadCopias, Estado estado,
                      Cliente cliente, int numeroPaginas, Modalidad modalidad) {
         super(id, codigo, descripcion, cantidadCopias, estado, cliente);
@@ -40,7 +39,6 @@ public class Documento extends OrdenImpresion {
         setModalidad(modalidad);
     }
 
-    /** Documento nuevo: queda en estado Pendiente. */
     public Documento(String codigo, String descripcion, int cantidadCopias, Cliente cliente,
                      int numeroPaginas, Modalidad modalidad) {
         super(codigo, descripcion, cantidadCopias, cliente);

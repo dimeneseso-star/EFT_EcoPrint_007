@@ -12,7 +12,6 @@ import javafx.stage.Window;
 
 import java.util.Objects;
 
-/** Utilidades de vistas: carga de FXML, hoja de estilos única y diálogos. */
 public final class Vistas {
 
     private static final String CSS = "/cl/duocuc/ecoprint/view/estilos.css";
@@ -24,7 +23,6 @@ public final class Vistas {
         return new FXMLLoader(Vistas.class.getResource("/cl/duocuc/ecoprint/view/" + archivoFxml));
     }
 
-    /** RF7: la misma hoja CSS se aplica a todas las ventanas. */
     public static void aplicarEstilos(Scene escena) {
         escena.getStylesheets().add(Objects.requireNonNull(Vistas.class.getResource(CSS)).toExternalForm());
     }
@@ -33,7 +31,6 @@ public final class Vistas {
         panel.getStylesheets().add(Objects.requireNonNull(Vistas.class.getResource(CSS)).toExternalForm());
     }
 
-    /** Crea una ventana secundaria modal con los estilos aplicados. */
     public static Stage ventanaModal(Window dueno, Parent raiz, String titulo) {
         Stage ventana = new Stage();
         ventana.initOwner(dueno);

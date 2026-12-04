@@ -1,7 +1,3 @@
--- EcoPrint | DSY1102 | Script de creación (MySQL / MariaDB)
--- Ejecutar completo en phpMyAdmin o MySQL Workbench ANTES de abrir la aplicación.
--- ATENCIÓN: borra y vuelve a crear las tablas (útil si ya existía una versión anterior).
-
 CREATE DATABASE IF NOT EXISTS ecoprint
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ecoprint;
@@ -11,7 +7,7 @@ DROP TABLE IF EXISTS afiche;
 DROP TABLE IF EXISTS orden_impresion;
 DROP TABLE IF EXISTS cliente;
 
--- Un cliente puede tener cero o muchas órdenes (C4).
+
 CREATE TABLE cliente (
     id      INT          NOT NULL AUTO_INCREMENT,
     codigo  VARCHAR(8)   NOT NULL,                 -- CLI-0001
@@ -22,8 +18,7 @@ CREATE TABLE cliente (
     CONSTRAINT ck_cliente_codigo CHECK (codigo REGEXP '^CLI-[0-9]{4}$')
 ) ENGINE=InnoDB;
 
--- Atributos comunes a todas las órdenes (C1). "tipo" indica en qué tabla
--- hija están los datos propios, así el código no necesita JOIN.
+
 CREATE TABLE orden_impresion (
     id              INT          NOT NULL AUTO_INCREMENT,
     codigo          VARCHAR(8)   NOT NULL,         -- IMP-0001 (único entre todos los tipos, C5)
@@ -42,7 +37,7 @@ CREATE TABLE orden_impresion (
     CONSTRAINT ck_orden_tipo    CHECK (tipo IN ('DOCUMENTO', 'AFICHE'))
 ) ENGINE=InnoDB;
 
--- Subtipo Documento: comparte la clave con la orden (herencia por tabla).
+
 CREATE TABLE documento (
     orden_id       INT         NOT NULL,
     numero_paginas INT         NOT NULL,
@@ -54,7 +49,7 @@ CREATE TABLE documento (
     CONSTRAINT ck_documento_modalidad CHECK (modalidad IN ('BLANCO_Y_NEGRO', 'COLOR'))
 ) ENGINE=InnoDB;
 
--- Subtipo Afiche.
+
 CREATE TABLE afiche (
     orden_id INT        NOT NULL,
     tamanio  VARCHAR(2) NOT NULL,

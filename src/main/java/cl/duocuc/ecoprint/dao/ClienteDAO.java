@@ -12,7 +12,6 @@ public interface ClienteDAO {
 
     Cliente obtenerPorCodigo(String codigo);
 
-    /** Inserta el cliente y le asigna el id generado por la base. */
     void insertar(Cliente cliente);
 
     void actualizar(Cliente cliente);

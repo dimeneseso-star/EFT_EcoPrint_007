@@ -9,7 +9,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
-/** Vista secundaria para registrar un cliente durante el ingreso de una orden. */
 public class ClienteFormController {
 
     @FXML private TextField txtCodigo;
@@ -24,7 +23,6 @@ public class ClienteFormController {
         this.repositorio = repositorio;
     }
 
-    /** Cliente guardado, o null si el usuario canceló. */
     public Cliente getClienteCreado() {
         return clienteCreado;
     }

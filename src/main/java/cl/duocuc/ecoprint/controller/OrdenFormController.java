@@ -23,7 +23,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/** Vista secundaria: registrar una orden nueva o editar una existente (RF1, RF4, RF6). */
 public class OrdenFormController {
 
     @FXML private Label lblTitulo;
@@ -42,7 +41,7 @@ public class OrdenFormController {
     @FXML private Label lblError;
 
     private EcoPrintRepository repositorio;
-    private OrdenImpresion original;   // null = orden nueva
+    private OrdenImpresion original;
     private boolean guardado;
 
     @FXML
@@ -55,7 +54,6 @@ public class OrdenFormController {
         cmbTipo.valueProperty().addListener((observado, anterior, actual) -> actualizarCamposPorTipo());
     }
 
-    /** Recibe el repositorio y la orden a editar (o null para una nueva). */
     public void iniciar(EcoPrintRepository repositorio, OrdenImpresion orden) {
         this.repositorio = repositorio;
         this.original = orden;
@@ -68,14 +66,14 @@ public class OrdenFormController {
         if (orden == null) {
             lblTitulo.setText("Nueva orden de impresión");
             cmbTipo.getSelectionModel().selectFirst();
-            cmbEstado.setValue(Estado.PENDIENTE);   // C6: toda orden nueva inicia Pendiente
+            cmbEstado.setValue(Estado.PENDIENTE);
             cmbEstado.setDisable(true);
         } else {
             lblTitulo.setText("Editar orden " + orden.getCodigo());
             cmbTipo.setValue(orden.getTipo());
             cmbTipo.setDisable(true);
             txtCodigo.setText(orden.getCodigo());
-            txtCodigo.setDisable(true);               // RF4: el código queda bloqueado
+            txtCodigo.setDisable(true);
             txtDescripcion.setText(orden.getDescripcion());
             txtCopias.setText(String.valueOf(orden.getCantidadCopias()));
             cmbCliente.setValue(orden.getCliente());
@@ -95,7 +93,6 @@ public class OrdenFormController {
         return guardado;
     }
 
-    /** RF6: solo se habilitan los campos del tipo elegido. */
     private void actualizarCamposPorTipo() {
         boolean documento = cmbTipo.getValue() == TipoOrden.DOCUMENTO;
         boxDocumento.setDisable(!documento);
@@ -133,7 +130,7 @@ public class OrdenFormController {
             } else {
                 repositorio.actualizarOrden(orden);
             }
-            guardado = true;   // solo después de confirmar la persistencia
+            guardado = true;
             ventana().close();
         } catch (ValidacionException | PersistenciaException e) {
             lblError.setText(e.getMessage());
@@ -145,7 +142,6 @@ public class OrdenFormController {
         ventana().close();
     }
 
-    /** Lee solo los campos habilitados del tipo elegido (RF6). */
     private OrdenImpresion crearDesdeFormulario() {
         Cliente cliente = cmbCliente.getValue();
         if (cliente == null) {

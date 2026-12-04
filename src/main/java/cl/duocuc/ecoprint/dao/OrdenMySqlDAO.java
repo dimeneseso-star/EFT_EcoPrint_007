@@ -19,10 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Persistencia de órdenes SIN JOIN: la fila común, el cliente y los datos del
- * subtipo se leen con consultas separadas y se unen en Java.
- */
+
 public class OrdenMySqlDAO implements OrdenDAO {
 
     private static final String SQL_ORDENES =
@@ -46,7 +43,6 @@ public class OrdenMySqlDAO implements OrdenDAO {
         this.clienteDAO = clienteDAO;
     }
 
-    // ---------------------------------------------------------------- lectura
 
     @Override
     public List<OrdenImpresion> obtenerTodos() {
@@ -182,7 +178,6 @@ public class OrdenMySqlDAO implements OrdenDAO {
                 fila.estado(), cliente, a.tamanio(), a.acabado());
     }
 
-    // ------------------------------------------------------------- escritura
 
     @Override
     public void insertar(OrdenImpresion orden) {
@@ -307,7 +302,6 @@ public class OrdenMySqlDAO implements OrdenDAO {
         }
     }
 
-    /** Las tablas documento y afiche se borran solas (ON DELETE CASCADE). */
     @Override
     public void eliminar(int id) {
         try (Connection conn = DatabaseConnection.abrirConexion();
@@ -330,7 +324,6 @@ public class OrdenMySqlDAO implements OrdenDAO {
             try {
                 conn.rollback();
             } catch (SQLException e) {
-                // la conexión ya estaba perdida; no hay nada más que revertir
             }
         }
     }

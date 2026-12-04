@@ -1,4 +1,3 @@
--- EcoPrint | Datos ficticios de prueba (C8). Ejecutar DESPUÉS de 01_crear_bd.sql.
 USE ecoprint;
 
 INSERT INTO cliente (id, codigo, nombre, correo) VALUES
@@ -25,7 +24,6 @@ INSERT INTO afiche (orden_id, tamanio, acabado) VALUES
 (4, 'A3', 'MATE'),
 (6, 'A3', 'BRILLANTE');
 
--- Cliente con 5 órdenes (para probar el rechazo de la sexta, R2)
 INSERT INTO cliente (id, codigo, nombre, correo) VALUES
 (5, 'CLI-0005', 'Daniela Pino', 'daniela.pino@ejemplo.cl');
 

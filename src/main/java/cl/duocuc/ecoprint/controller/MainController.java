@@ -22,7 +22,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/** Vista principal: lista, búsqueda en tiempo real, edición y eliminación de órdenes. */
 public class MainController {
 
     private static final String[] CLASES_ESTADO = {"fila-pendiente", "fila-proceso", "fila-finalizada"};
@@ -57,7 +56,6 @@ public class MainController {
             }
         });
 
-        // I2: un estilo distinto de fila para cada estado.
         tabla.setRowFactory(tv -> new TableRow<>() {
             @Override
             protected void updateItem(OrdenImpresion orden, boolean vacia) {
@@ -82,11 +80,9 @@ public class MainController {
             }
         });
 
-        // RF3: búsqueda en tiempo real, sin botón. Al limpiar el campo vuelven todas.
         txtBuscar.textProperty().addListener((observado, anterior, actual) -> cargar());
     }
 
-    /** El repositorio se inyecta desde App (el controlador solo conoce el Repository). */
     public void setRepositorio(EcoPrintRepository repositorio) {
         this.repositorio = repositorio;
         cargar();
@@ -147,7 +143,6 @@ public class MainController {
         }
     }
 
-    /** Abre la vista secundaria: orden nueva (null) o edición de la orden recibida. */
     private void abrirFormulario(OrdenImpresion orden) {
         try {
             FXMLLoader loader = Vistas.cargador("orden-form.fxml");

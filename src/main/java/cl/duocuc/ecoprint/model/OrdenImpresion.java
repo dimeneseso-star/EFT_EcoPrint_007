@@ -31,13 +31,12 @@ public abstract class OrdenImpresion implements Resumible {
     private static final Pattern FORMATO_CODIGO = Pattern.compile("IMP-\\d{4}");
 
     private int id;
-    private final String codigo;   // inmutable después del registro (C5)
+    private final String codigo;
     private String descripcion;
     private int cantidadCopias;
     private Estado estado;
     private Cliente cliente;
 
-    /** Constructor completo: reconstruye una orden existente (por ejemplo, desde la BD). */
     protected OrdenImpresion(int id, String codigo, String descripcion, int cantidadCopias,
                              Estado estado, Cliente cliente) {
         this.id = id;
@@ -48,7 +47,6 @@ public abstract class OrdenImpresion implements Resumible {
         setCliente(cliente);
     }
 
-    /** Constructor para una orden nueva: sin id y siempre en estado Pendiente (C6). */
     protected OrdenImpresion(String codigo, String descripcion, int cantidadCopias, Cliente cliente) {
         this(0, codigo, descripcion, cantidadCopias, Estado.PENDIENTE, cliente);
     }
@@ -89,7 +87,6 @@ public abstract class OrdenImpresion implements Resumible {
         this.id = id;
     }
 
-    // Los setters son final porque el constructor los invoca para validar.
     public final void setDescripcion(String descripcion) {
         if (descripcion == null || descripcion.isBlank()) {
             throw new ValidacionException("La descripción de la orden es obligatoria.");
@@ -123,10 +120,8 @@ public abstract class OrdenImpresion implements Resumible {
         this.cliente = cliente;
     }
 
-    /** Costo total en pesos chilenos. Cada subtipo lo redefine (C2). */
     public abstract int calcularValor();
 
-    /** Discriminador para persistir y reconstruir el subtipo correcto. */
     public abstract TipoOrden getTipo();
 
     public static String formatearPesos(int monto) {

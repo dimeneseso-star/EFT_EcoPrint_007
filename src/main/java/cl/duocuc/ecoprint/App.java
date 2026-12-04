@@ -14,7 +14,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/** Clase de inicio: arma el Repository (inyectando los DAO) y carga la vista principal. */
 public class App extends Application {
 
     @Override

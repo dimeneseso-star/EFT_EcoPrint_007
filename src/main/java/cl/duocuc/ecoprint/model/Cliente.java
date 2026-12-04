@@ -14,11 +14,10 @@ public class Cliente {
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private int id;
-    private final String codigo;   // inmutable: identifica al cliente
+    private final String codigo;
     private String nombre;
     private String correo;
 
-    /** Constructor completo: se usa al reconstruir un cliente desde la base de datos. */
     public Cliente(int id, String codigo, String nombre, String correo) {
         this.id = id;
         this.codigo = validarCodigo(codigo);
@@ -26,7 +25,6 @@ public class Cliente {
         setCorreo(correo);
     }
 
-    /** Sobrecarga para un cliente nuevo: el id lo asigna la base de datos al insertar. */
     public Cliente(String codigo, String nombre, String correo) {
         this(0, codigo, nombre, correo);
     }
